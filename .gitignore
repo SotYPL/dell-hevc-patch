@@ -1,0 +1,9 @@
+# Intel's driver files are proprietary: never commit originals or patched copies
+*.dll
+*.sys
+*.cat
+*.inf
+*.hevc_backup
+*.hevc_new
+*.hevc_old_*
+hevc_acl_*.txt
