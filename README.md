@@ -10,7 +10,7 @@ This is an updated version of [jimmytheshoebill/Dell_HEVC_Patch](https://github.
 
 | Intel driver | Result |
 |---|---|
-| 32.0.101.9261 | Works on a Dell Pro 13 Premium (Core Ultra Series 2) in Windows apps and Firefox, and in Chrome [with a switch](#google-chrome) |
+| 32.0.101.9261 | Works on a Dell Pro 13 Premium (Core Ultra Series 2), Windows |
 | 32.0.101.9150 | All six files recognised and patched as copies; not run on a laptop |
 
 Other versions may work. The check below tells you without changing anything.
@@ -31,9 +31,7 @@ powershell -ExecutionPolicy Bypass -File .\patch_hevc.ps1
 powershell -ExecutionPolicy Bypass -File .\patch_hevc.ps1 -Apply
 ```
 
-**3. Restart**, then look for `HEVC_VLD_Main` in [DXVA Checker](https://bluesky-soft.com/en/DXVAChecker.html), or play an HEVC video and watch **Video Decode** in Task Manager → Performance → GPU.
-
-Chrome needs one more step: see [Google Chrome](#google-chrome).
+**3. Restart**, then look for HEVC under video decoding in `chrome://gpu`, or for `HEVC_VLD_Main` in [DXVA Checker](https://bluesky-soft.com/en/DXVAChecker.html).
 
 **To undo**, run this and restart:
 
@@ -41,26 +39,7 @@ Chrome needs one more step: see [Google Chrome](#google-chrome).
 powershell -ExecutionPolicy Bypass -File .\patch_hevc.ps1 -Restore
 ```
 
-## Google Chrome
-
-Windows apps and Firefox work after the restart. Chrome does not, because its sandboxed GPU process only loads DLLs with a valid Microsoft signature, and patching breaks that signature.
-
-Close Chrome completely, then start it with `--allow-third-party-modules`:
-
-```powershell
-taskkill /F /IM chrome.exe
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --allow-third-party-modules
-```
-
-`chrome://gpu` should now list `Decode hevc main` under **Video Acceleration Information**.
-
-To keep it, add the switch to the end of **Target** in your Chrome shortcut, after the closing quote. Also turn off **Continue running background apps when Google Chrome is closed** in `chrome://settings/system`. The switch only counts when Chrome first starts, so it has no effect if Chrome is already running or was opened by a link in another app.
-
-> **Security trade-off:** Chrome's sandbox stays on, but other unsigned DLLs can also load into Chrome's processes. Do not use `--disable-gpu-sandbox` instead: it also works, but removes the GPU sandbox entirely.
-
-Other Chromium-based browsers, such as Edge, may need the same switch. This has not been tested.
-
-## Options
+### Options
 
 | Option | Effect |
 |---|---|
